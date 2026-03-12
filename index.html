@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HV Monitor</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HV Monitor">
+<meta name="theme-color" content="#0a0c0f">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iIzdGMjkzRSIvPjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSIxNjQiIGhlaWdodD0iMTY0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMyIvPjx0ZXh0IHg9IjkwIiB5PSI4MiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjQ4IiBmaWxsPSIjZmZmZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5ISlY8L3RleHQ+PHRleHQgeD0iOTAiIHk9IjEyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNDAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjZjBkMGQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NT05JVE9SPC90ZXh0Pjwvc3ZnPg==">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111418;
+    --border: #1e2530;
+    --accent: #c8a84b;
+    --accent2: #4b7fc8;
+    --pos: #3ddc84;
+    --neg: #ff5252;
+    --neu: #8899aa;
+    --text: #e8edf2;
+    --muted: #556677;
+    --facebook: #1877f2;
+    --instagram: #e1306c;
+    --youtube: #ff0000;
+    --linkedin: #0a66c2;
+    --reddit: #ff4500;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', monospace; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(200,168,75,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(200,168,75,0.03) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+  .app { position: relative; z-index: 1; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; border-bottom: 1px solid var(--border); background: linear-gradient(90deg, rgba(200,168,75,0.05) 0%, transparent 50%); }
+  .logo { display: flex; align-items: center; gap: 14px; }
+  .logo-icon { width: 36px; height: 36px; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 11px; color: var(--accent); letter-spacing: 1px; }
+  .logo-text { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text); }
+  .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 2px; }
+  .header-right { display: flex; align-items: center; gap: 24px; }
+  .live-badge { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--pos); }
+  .live-dot { width: 8px; height: 8px; background: var(--pos); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+  .last-update { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .search-bar { padding: 16px 32px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: center; }
+  .search-input-wrap { flex: 1; position: relative; }
+  .search-input-wrap input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 10px 16px 10px 40px; outline: none; transition: border-color 0.2s; }
+  .search-input-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+  .analyze-btn { background: var(--accent); color: #0a0c0f; border: none; padding: 10px 24px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+  .analyze-btn:hover { opacity: 0.85; }
+  .analyze-btn:active { transform: scale(0.98); }
+  .analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .main { padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; }
+  .stat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .stat-card { background: var(--surface); padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .stat-platform { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+  .platform-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .stat-number { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1; color: var(--text); }
+  .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+  .stat-sentiment { display: flex; gap: 6px; margin-top: 4px; }
+  .sent-pill { font-size: 9px; padding: 2px 6px; letter-spacing: 1px; }
+  .sent-pill.pos { background: rgba(61,220,132,0.12); color: var(--pos); }
+  .sent-pill.neg { background: rgba(255,82,82,0.12); color: var(--neg); }
+  .sent-pill.neu { background: rgba(136,153,170,0.12); color: var(--neu); }
+  .content-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+  .feed-panel { background: var(--surface); border: 1px solid var(--border); }
+  .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .panel-title { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+  .panel-count { font-size: 11px; color: var(--muted); }
+  .feed-list { max-height: 520px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .feed-item { padding: 16px 20px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; animation: slideIn 0.3s ease; transition: background 0.2s; }
+  .feed-item:hover { background: rgba(255,255,255,0.02); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .feed-platform-icon { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+  .feed-body { min-width: 0; }
+  .feed-text { font-size: 12px; line-height: 1.6; color: var(--text); margin-bottom: 6px; }
+  .feed-meta { display: flex; gap: 12px; font-size: 10px; color: var(--muted); }
+  .feed-sentiment { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+  .sentiment-badge { font-size: 9px; padding: 3px 8px; letter-spacing: 1px; text-transform: uppercase; font-weight: 500; }
+  .sentiment-badge.pos { background: rgba(61,220,132,0.12); color: var(--pos); border: 1px solid rgba(61,220,132,0.2); }
+  .sentiment-badge.neg { background: rgba(255,82,82,0.12); color: var(--neg); border: 1px solid rgba(255,82,82,0.2); }
+  .sentiment-badge.neu { background: rgba(136,153,170,0.1); color: var(--neu); border: 1px solid rgba(136,153,170,0.15); }
+  .confidence-bar { width: 48px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .confidence-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+  .side-panel { display: flex; flex-direction: column; gap: 16px; }
+  .summary-panel { background: var(--surface); border: 1px solid var(--border); }
+  .summary-body { padding: 20px; }
+  .gauge-row { display: flex; flex-direction: column; gap: 12px; }
+  .gauge-item { display: flex; flex-direction: column; gap: 6px; }
+  .gauge-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .gauge-pct { color: var(--text); font-weight: 500; }
+  .gauge-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .gauge-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .ai-panel { background: var(--surface); border: 1px solid var(--border); }
+  .ai-body { padding: 20px; }
+  .ai-analysis-text { font-size: 11px; line-height: 1.8; color: #99aabb; min-height: 80px; }
+  .keywords-panel { background: var(--surface); border: 1px solid var(--border); }
+  .keywords-body { padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .keyword-tag { font-size: 10px; padding: 4px 10px; background: rgba(200,168,75,0.08); border: 1px solid rgba(200,168,75,0.2); color: var(--accent); letter-spacing: 1px; cursor: default; transition: background 0.2s; }
+  .keyword-tag:hover { background: rgba(200,168,75,0.16); }
+  .loading-overlay { display: none; position: fixed; inset: 0; background: rgba(10,12,15,0.85); z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .loading-overlay.show { display: flex; }
+  .loading-spinner { width: 48px; height: 48px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+  .loading-text { font-family: 'Syne', sans-serif; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+  .loading-sub { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 32px; gap: 12px; color: var(--muted); }
+  .empty-icon { font-size: 32px; opacity: 0.3; }
+  .empty-text { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; }
+  .empty-sub { font-size: 11px; text-align: center; line-height: 1.6; max-width: 280px; }
+  .ticker-bar { border-top: 1px solid var(--border); padding: 8px 32px; display: flex; align-items: center; gap: 16px; overflow: hidden; background: rgba(200,168,75,0.03); }
+  .ticker-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); flex-shrink: 0; padding-right: 16px; border-right: 1px solid var(--border); }
+  .ticker-content { font-size: 11px; color: var(--muted); white-space: nowrap; animation: ticker 30s linear infinite; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) { .stat-row { grid-template-columns: repeat(2, 1fr); } .content-grid { grid-template-columns: 1fr; } header, .search-bar, .main { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div class="app">
+<div id="splashScreen" style="position:fixed;inset:0;z-index:999;background:#0a0c0f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity 0.6s ease;">
+  <div style="width:90px;height:90px;background:#7F293E;border:3px solid #ffffff;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:900;font-size:26px;color:#ffffff;letter-spacing:2px;">HJV</div>
+  <div style="font-family:Arial,sans-serif;font-size:18px;font-weight:700;letter-spacing:4px;color:#ffffff;text-transform:uppercase;">HJV Monitor</div>
+  <div style="font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#a84d63;text-transform:uppercase;">Social Lytning · Real-time</div>
+  <div style="margin-top:16px;width:40px;height:40px;border:3px solid #5a1a2a;border-top-color:#a84d63;border-radius:50%;animation:spin 1s linear infinite;"></div>
+</div>
+<header>
+  <div class="logo">
+    <div class="logo-icon">HJV</div>
+    <div>
+      <div class="logo-text">Hjemmeværnet</div>
+      <div class="logo-sub">Social Lytning · Real-time</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>Live</div>
+    <div class="last-update" id="lastUpdate">—</div>
+  </div>
+</header>
+<div class="search-bar">
+  <div class="search-input-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchQuery" value="Hjemmeværnet" placeholder="Søgeord, f.eks. Hjemmeværnet, HJV, beredskab...">
+  </div>
+  <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">▶ Analysér nu</button>
+</div>
+<div class="main">
+  <div class="stat-row" id="statRow">
+    <div class="stat-card"><div class="stat-platform"><div class="platform-dot" style="background:var(--facebook)"></div>Facebook</div><div class="stat-number" id="fb-count">—</div><div class="stat-label">omtaler</div><div class="stat-sentiment" id="fb-sent"></div></div>
+    <div class="stat-card"><div class="stat-platform"><div class="platform-dot" style="background:var(--instagram)"></div>Instagram</div><div class="stat-number" id="ig-count">—</div><div class="stat-label">omtaler</div><div class="stat-sentiment" id="ig-sent"></div></div>
+    <div class="stat-card"><div class="stat-platform"><div class="platform-dot" style="background:var(--youtube)"></div>YouTube</div><div class="stat-number" id="yt-count">—</div><div class="stat-label">omtaler</div><div class="stat-sentiment" id="yt-sent"></div></div>
+    <div class="stat-card"><div class="stat-platform"><div class="platform-dot" style="background:var(--linkedin)"></div>LinkedIn</div><div class="stat-number" id="li-count">—</div><div class="stat-label">omtaler</div><div class="stat-sentiment" id="li-sent"></div></div>
+    <div class="stat-card"><div class="stat-platform"><div class="platform-dot" style="background:var(--reddit)"></div>Reddit</div><div class="stat-number" id="rd-count">—</div><div class="stat-label">omtaler</div><div class="stat-sentiment" id="rd-sent"></div></div>
+  </div>
+  <div class="content-grid">
+    <div class="feed-panel">
+      <div class="panel-header"><div class="panel-title">Indlæg · Live Feed</div><div class="panel-count" id="feedCount">Ingen data endnu</div></div>
+      <div class="feed-list" id="feedList">
+        <div class="empty-state"><div class="empty-icon">◎</div><div class="empty-text">Ingen data</div><div class="empty-sub">Klik "Analysér nu" for at starte overvågning</div></div>
+      </div>
+    </div>
+    <div class="side-panel">
+      <div class="summary-panel">
+        <div class="panel-header"><div class="panel-title">Sentiment Oversigt</div></div>
+        <div class="summary-body">
+          <div class="gauge-row">
+            <div class="gauge-item"><div class="gauge-label"><span>Positiv</span><span class="gauge-pct" id="pos-pct">—</span></div><div class="gauge-track"><div class="gauge-fill" id="pos-bar" style="width:0%;background:var(--pos)"></div></div></div>
+            <div class="gauge-item"><div class="gauge-label"><span>Neutral</span><span class="gauge-pct" id="neu-pct">—</span></div><div class="gauge-track"><div class="gauge-fill" id="neu-bar" style="width:0%;background:var(--neu)"></div></div></div>
+            <div class="gauge-item"><div class="gauge-label"><span>Negativ</span><span class="gauge-pct" id="neg-pct">—</span></div><div class="gauge-track"><div class="gauge-fill" id="neg-bar" style="width:0%;background:var(--neg)"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ai-panel">
+        <div class="panel-header"><div class="panel-title">AI Analyse</div></div>
+        <div class="ai-body"><div class="ai-analysis-text" id="aiAnalysis">Kør en analyse for at se AI-genererede indsigter.</div></div>
+      </div>
+      <div class="keywords-panel">
+        <div class="panel-header"><div class="panel-title">Trending Emner</div></div>
+        <div class="keywords-body" id="keywordsBody"><span style="font-size:11px;color:var(--muted)">Ingen data endnu</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="ticker-bar">
+  <div class="ticker-label">Feed</div>
+  <div class="ticker-content" id="tickerContent">Venter på data &nbsp;·&nbsp; Klik "Analysér nu" for at starte &nbsp;·&nbsp; Venter på data &nbsp;·&nbsp; Klik "Analysér nu" for at starte &nbsp;·&nbsp;</div>
+</div>
+</div>
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">Analyserer</div>
+  <div class="loading-sub" id="loadingStatus">Indsamler data...</div>
+</div>
+<script>
+const PLATFORMS = [
+  { id: 'facebook', name: 'Facebook', color: '#1877f2', abbr: 'FB' },
+  { id: 'instagram', name: 'Instagram', color: '#e1306c', abbr: 'IG' },
+  { id: 'youtube', name: 'YouTube', color: '#ff0000', abbr: 'YT' },
+  { id: 'linkedin', name: 'LinkedIn', color: '#0a66c2', abbr: 'LI' },
+  { id: 'reddit', name: 'Reddit', color: '#ff4500', abbr: 'RD' }
+];
+let allPosts = [];
+function now() { return new Date().toLocaleTimeString('da-DK', {hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+
+async function runAnalysis() {
+  const query = document.getElementById('searchQuery').value.trim() || 'Hjemmeværnet';
+  const btn = document.getElementById('analyzeBtn');
+  const overlay = document.getElementById('loadingOverlay');
+  btn.disabled = true;
+  overlay.classList.add('show');
+  document.getElementById('loadingStatus').textContent = 'Simulerer indlæg...';
+
+  const pool = [
+    { platform: 'facebook', text: `Stolt af at være en del af ${query} – øvede redningsindsats i weekenden!`, sentiment: 'positiv' },
+    { platform: 'facebook', text: `Overvejer at melde mig ind i ${query}. Er der nogen med erfaringer?`, sentiment: 'neutral' },
+    { platform: 'facebook', text: `${query} søger frivillige i hele landet. Godt initiativ!`, sentiment: 'positiv' },
+    { platform: 'facebook', text: `Deltog i ${query}s åbne dag. Imponerende udstyr og dedikerede folk.`, sentiment: 'positiv' },
+    { platform: 'facebook', text: `Synes ${query} bruger for mange ressourcer på øvelser frem for reelt beredskab.`, sentiment: 'negativ' },
+    { platform: 'facebook', text: `Min søn meldte sig ind i ${query} i år – vi er meget stolte af ham.`, sentiment: 'positiv' },
+    { platform: 'facebook', text: `${query} lavede en fantastisk indsats under oversvømmelserne i sidste uge!`, sentiment: 'positiv' },
+    { platform: 'facebook', text: `Hvorfor hører man så lidt om ${query} i medierne?`, sentiment: 'neutral' },
+    { platform: 'facebook', text: `Har meldt mig ud af ${query} efter 5 år. Tidskravet passer ikke med familielivet.`, sentiment: 'negativ' },
+    { platform: 'facebook', text: `${query} holder informationsaften næste torsdag. Kom og hør mere!`, sentiment: 'neutral' },
+    { platform: 'instagram', text: `Nat-øvelse med ${query} slut. Træt men stolt 💪 #hjemmeværnet #beredskab`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `Nyt uniform til ${query}-tjeneste i dag! #frivillig #forsvar`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `${query} øvelse ved kysten. Naturen er smuk selv på tjeneste 🌊`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `Rekrutteringskampagne for ${query} – vi har brug for dig! #Danmark`, sentiment: 'neutral' },
+    { platform: 'instagram', text: `Fik ikke sovet meget på weekendens ${query}-øvelse men det var det hele værd 😅`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `5 år i ${query} i dag 🎖️ Tak for alle de gode minder #stolt`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `Øvelsesweekend med ${query} aflyst pga. vejr. Skuffende 😕`, sentiment: 'negativ' },
+    { platform: 'instagram', text: `Første dag i ${query}-uniform. Nervøs men begejstret! #nyrekrut`, sentiment: 'positiv' },
+    { platform: 'instagram', text: `${query} march gennem byen tiltrækker mange nysgerrige blikke 🇩🇰`, sentiment: 'neutral' },
+    { platform: 'instagram', text: `Skydetræning med ${query} i dag. Præcision kræver tålmodighed 🎯`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `Ny video: "En dag i ${query}" – over 50.000 visninger på 2 dage!`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `${query}-dokumentar på DR viste virkelig hvad vi laver. God reklame.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `Livestream fra ${query}s øvelse var professionelt produceret.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `Kritisk kommentar: Hvorfor bruges der så mange ressourcer på ${query}?`, sentiment: 'negativ' },
+    { platform: 'youtube', text: `${query} rekrutteringsvideo er virkelig inspirerende. Overvejer tilmelding.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `Interview med ${query}-chef om fremtidens beredskab. Meget informativt.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `${query} øvelsesvideo viser præcis hvorfor jeg meldte mig ind for 10 år siden.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `Dårlig lyd i ${query}s seneste video, men indholdet var interessant.`, sentiment: 'neutral' },
+    { platform: 'youtube', text: `Reportage om ${query}s indsats under krisen er imponerende.`, sentiment: 'positiv' },
+    { platform: 'youtube', text: `${query} burde investere mere i professionel videoproduktion.`, sentiment: 'negativ' },
+    { platform: 'linkedin', text: `${query}-erfaring har styrket mine lederegenskaber markant. Anbefaler det til alle.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `${query} prioriterer kompetenceudvikling. Mit hold gennemførte krisehåndteringskursus.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `Spændende at se ${query} samarbejde med erhvervslivet om beredskabsplanlægning.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `${query} mangler stadig diversitet i ledelsen. Vi skal gøre det bedre.`, sentiment: 'negativ' },
+    { platform: 'linkedin', text: `Stolt over at vores virksomhed støtter medarbejdere der er aktive i ${query}.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `${query} søger nye officerer med civile ledererfaring. Spændende mulighed.`, sentiment: 'neutral' },
+    { platform: 'linkedin', text: `Min tid i ${query} lærte mig mere om teamledelse end nogen MBA nogensinde kunne.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `${query} og erhvervslivet bør samarbejde mere om cyberberedskab.`, sentiment: 'positiv' },
+    { platform: 'linkedin', text: `Bekymret over ${query}s rekrutteringsudfordringer. Vi skal nå unge på nye måder.`, sentiment: 'negativ' },
+    { platform: 'linkedin', text: `Deltog i ${query}s lederudviklingsprogram. Stærkt netværk og relevant indhold.`, sentiment: 'positiv' },
+    { platform: 'reddit', text: `Er ${query} virkelig værd at melde sig ind i? Spørger for en ven (mig selv)`, sentiment: 'neutral' },
+    { platform: 'reddit', text: `${query}-øvelse i nat holdt mig vågen. Tak for det, naboer...`, sentiment: 'negativ' },
+    { platform: 'reddit', text: `${query} fik ekstra bevilling i år. Beredskabet er vigtigt i disse tider.`, sentiment: 'positiv' },
+    { platform: 'reddit', text: `Nogen der ved hvornår ${query} holder rekrutteringsdag i Aarhus?`, sentiment: 'neutral' },
+    { platform: 'reddit', text: `Har været i ${query} i 3 år nu. Det er hårdt men givende arbejde.`, sentiment: 'positiv' },
+    { platform: 'reddit', text: `Hvad er egentlig formålet med ${query} i 2026? Seriøst spørgsmål.`, sentiment: 'neutral' },
+    { platform: 'reddit', text: `Min kæreste er utilfreds med at jeg bruger hver anden weekend på ${query}. Tips?`, sentiment: 'negativ' },
+    { platform: 'reddit', text: `${query} vs. regulær militærtjeneste – hvad er forskellen egentlig?`, sentiment: 'neutral' },
+    { platform: 'reddit', text: `Lige bestået ${query}-prøven! Glæder mig til at komme i gang 🎉`, sentiment: 'positiv' },
+    { platform: 'reddit', text: `${query} burde have bedre kommunikation internt. For mange fejlbeskeder.`, sentiment: 'negativ' },
+  ];
+
+  const authors = ['Anders_K','MetteLarsen','FrederikHansen','SofieN','ThomasB','LouisePJ','MadsC','KarenM','JensO','RasmusV','PiaH','BjarneS','CamillaW','NikolajD','HeidiR'];
+  const times = ['for 2 min siden','for 7 min siden','for 18 min siden','for 34 min siden','for 52 min siden','for 1 time siden','for 2 timer siden','for 3 timer siden','for 5 timer siden'];
+  const byPlatform = {};
+  pool.forEach(p => { if (!byPlatform[p.platform]) byPlatform[p.platform] = []; byPlatform[p.platform].push(p); });
+  let posts = [];
+  Object.values(byPlatform).forEach(arr => {
+    const count = 3 + Math.floor(Math.random() * 8);
+    arr.sort(() => Math.random() - 0.5).slice(0, count).forEach(p => posts.push({
+      ...p,
+      author: authors[Math.floor(Math.random()*authors.length)],
+      time: times[Math.floor(Math.random()*times.length)],
+      likes: Math.floor(Math.random()*400),
+      confidence: 0.7 + Math.random()*0.28
+    }));
+  });
+  posts = posts.sort(() => Math.random() - 0.5);
+
+  document.getElementById('loadingStatus').textContent = 'Genererer AI-analyse...';
+  const posTexts = posts.map(p => `[${p.platform}] ${p.text} → ${p.sentiment}`).join('\n');
+  let aiText = '';
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 400, messages: [{ role: 'user', content: `Baseret på disse sociale medie-indlæg om "${query}", skriv en kort analytisk opsummering på dansk (3-4 sætninger). Fokuser på dominerende stemning, centrale temaer og tendenser:\n\n${posTexts}` }] })
+    });
+    const data = await resp.json();
+    if (data.error) aiText = `API fejl: ${data.error.message}`;
+    else if (data.content) aiText = data.content.map(c => c.text || '').join('').trim();
+    else aiText = 'Svar ikke tilgængeligt.';
+  } catch(e) { aiText = 'Netværksfejl: ' + e.message; }
+
+  const allText = posts.map(p => p.text).join(' ');
+  const stopwords = new Set(['er','og','at','en','et','af','på','med','til','for','som','har','det','den','der','de','vi','jeg','du','han','hun','i','om','men','fra','ikke','også','kan','vil','være','havde','var','når','hvis']);
+  const wordCount = {};
+  allText.toLowerCase().replace(/[^a-zæøå\s]/g,'').split(/\s+/).forEach(w => { if (w.length > 3 && !stopwords.has(w)) wordCount[w] = (wordCount[w]||0)+1; });
+  const keywords = Object.entries(wordCount).sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>e[0]);
+
+  overlay.classList.remove('show');
+  renderDashboard(posts, aiText, keywords);
+  document.getElementById('lastUpdate').textContent = 'Opdateret ' + now();
+  btn.disabled = false;
+  setTimeout(() => runAnalysis(), 24 * 60 * 60 * 1000);
+}
+
+function renderDashboard(posts, aiText, keywords) {
+  const idMap = { facebook: 'fb', instagram: 'ig', youtube: 'yt', linkedin: 'li', reddit: 'rd' };
+  PLATFORMS.forEach(pl => {
+    const p = posts.filter(x => x.platform === pl.id);
+    const pos = p.filter(x => x.sentiment === 'positiv').length;
+    const neg = p.filter(x => x.sentiment === 'negativ').length;
+    const neu = p.filter(x => x.sentiment === 'neutral').length;
+    const pre = idMap[pl.id];
+    document.getElementById(`${pre}-count`).textContent = p.length;
+    document.getElementById(`${pre}-sent`).innerHTML = `<span class="sent-pill pos">${pos}+</span><span class="sent-pill neu">${neu}~</span><span class="sent-pill neg">${neg}-</span>`;
+  });
+  const total = posts.length || 1;
+  const pPos = Math.round(posts.filter(x => x.sentiment === 'positiv').length/total*100);
+  const pNeu = Math.round(posts.filter(x => x.sentiment === 'neutral').length/total*100);
+  const pNeg = Math.round(posts.filter(x => x.sentiment === 'negativ').length/total*100);
+  document.getElementById('pos-pct').textContent = pPos + '%';
+  document.getElementById('neu-pct').textContent = pNeu + '%';
+  document.getElementById('neg-pct').textContent = pNeg + '%';
+  setTimeout(() => {
+    document.getElementById('pos-bar').style.width = pPos + '%';
+    document.getElementById('neu-bar').style.width = pNeu + '%';
+    document.getElementById('neg-bar').style.width = pNeg + '%';
+  }, 100);
+  const feedList = document.getElementById('feedList');
+  feedList.innerHTML = '';
+  document.getElementById('feedCount').textContent = posts.length + ' indlæg';
+  posts.forEach(post => {
+    const pl = PLATFORMS.find(p => p.id === post.platform);
+    const sentClass = post.sentiment === 'positiv' ? 'pos' : post.sentiment === 'negativ' ? 'neg' : 'neu';
+    const sentLabel = post.sentiment === 'positiv' ? 'Positiv' : post.sentiment === 'negativ' ? 'Negativ' : 'Neutral';
+    const conf = Math.round((post.confidence || 0.5) * 100);
+    const fillColor = sentClass === 'pos' ? 'var(--pos)' : sentClass === 'neg' ? 'var(--neg)' : 'var(--neu)';
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.innerHTML = `<div class="feed-platform-icon" style="background:${pl.color}20;color:${pl.color}">${pl.abbr}</div><div class="feed-body"><div class="feed-text">${post.text}</div><div class="feed-meta"><span>${pl.name}</span><span>${post.author}</span><span>${post.time}</span><span>♥ ${post.likes}</span></div></div><div class="feed-sentiment"><div class="sentiment-badge ${sentClass}">${sentLabel}</div><div class="confidence-bar"><div class="confidence-fill" style="width:${conf}%;background:${fillColor}"></div></div></div>`;
+    feedList.appendChild(item);
+  });
+  document.getElementById('aiAnalysis').textContent = aiText;
+  const kwEl = document.getElementById('keywordsBody');
+  if (keywords.length) kwEl.innerHTML = keywords.map(k => `<span class="keyword-tag">${k}</span>`).join('');
+  const tickerItems = posts.map(p => `[${PLATFORMS.find(pl=>pl.id===p.platform)?.name}] ${p.text}`).join(' &nbsp;·&nbsp; ');
+  document.getElementById('tickerContent').innerHTML = tickerItems + ' &nbsp;·&nbsp; ' + tickerItems;
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const splash = document.getElementById('splashScreen');
+    if (splash) { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 600); }
+  }, 1200);
+});
+</script>
+</body>
+</html>
